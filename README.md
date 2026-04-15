@@ -19,6 +19,7 @@
 - 可选指定目标压缩长度
 - 可选指定重点保留内容
 - 调用前先做输入 token 校验
+- 支持单独统计输入 token，方便先判断是否需要切块
 - 指定目标 token 时默认自动重压缩最多 3 次
 - 支持文件输入、命令行文本输入和标准输入
 - 支持纯文本输出和 JSON 输出
@@ -105,6 +106,12 @@ llm-squeeze-cli --input-file notes.txt
 llm-squeeze-cli --text "这里是一段要压缩的文本"
 ```
 
+只统计 token：
+
+```bash
+llm-squeeze-cli --input-file notes.txt --count-tokens
+```
+
 通过标准输入压缩：
 
 ```bash
@@ -139,6 +146,7 @@ llm-squeeze-cli --input-file notes.txt --json
 
 - `--init-config`：在当前目录生成 `.env` 模板并退出
 - `--show-config`：输出当前生效配置并退出
+- `--count-tokens`：只统计输入 token 并退出，不调用模型
 - `--input-file`：要压缩的文本文件
 - `--text`：直接传入待压缩文本
 - `--output-file`：把结果写入文件
@@ -150,6 +158,8 @@ llm-squeeze-cli --input-file notes.txt --json
 - `--api-key`：覆盖 `OPENAI_API_KEY`
 - `--base-url`：覆盖 `OPENAI_BASE_URL`
 - `--json`：输出 JSON 结果
+
+当 `--count-tokens` 与 `--json` 一起使用时，工具会输出 token 数、模型名、输入上限，以及是否仍在输入上限内。
 
 ## 限制
 

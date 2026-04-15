@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from llm_squeeze_cli.config import (
     init_env_file,
     load_runtime_env,
 )
-from llm_squeeze_cli.core import SqueezeError, SqueezeRequest, squeeze_text
+from llm_squeeze_cli.core import SqueezeError, SqueezeRequest, count_tokens, squeeze_text
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -31,6 +32,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--show-config",
         action="store_true",
         help="Show the effective configuration after loading .env and exit.",
+    )
+    parser.add_argument(
+        "--count-tokens",
+        action="store_true",
+        help="Count input tokens with the current model and exit without calling the LLM.",
     )
     parser.add_argument("--input-file", type=Path, help="Path to the text file to compress.")
     parser.add_argument("--text", help="Raw text to compress. If omitted, read from stdin.")
@@ -104,6 +110,25 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         text = _read_input(args)
+        if args.count_tokens:
+            token_count = count_tokens(text, args.model)
+            if args.json:
+                print(
+                    json.dumps(
+                        {
+                            "tokens": token_count,
+                            "model": args.model,
+                            "max_input_tokens": args.max_input_tokens,
+                            "within_limit": token_count <= args.max_input_tokens,
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                    )
+                )
+            else:
+                print(token_count)
+            return 0
+
         result = squeeze_text(
             SqueezeRequest(
                 text=text,

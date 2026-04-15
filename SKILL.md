@@ -1,6 +1,6 @@
 ---
 name: llm-squeeze-cli
-description: '给 Agent 使用的文本压缩工具 skill。通过命令行工具 llm-squeeze-cli 调用 OpenAI SDK 对文本做高信息密度压缩，可选指定压缩目标 token 数和重点保留的信息方向。适用于上下文太长、需要先压缩再继续分析、需要保留特定重点的信息整理场景。触发词：压缩文本、压缩上下文、摘要到多少 token、保留重点信息、squeeze text、context squeeze。'
+description: '给 Agent 使用的文本压缩与 token 统计工具 skill。通过命令行工具 llm-squeeze-cli 调用 OpenAI SDK 对文本做高信息密度压缩，也可单独统计文本 token 数，便于判断是否需要切块。支持可选指定压缩目标 token 数和重点保留的信息方向。适用于上下文太长、需要先压缩再继续分析、需要先看 token 数再决定是否切块、需要保留特定重点的信息整理场景。触发词：压缩文本、压缩上下文、统计 token、token 数、文本有多少 token、摘要到多少 token、保留重点信息、squeeze text、context squeeze。'
 argument-hint: '描述要压缩的文本来源、目标 token 和重点保留信息'
 ---
 
@@ -36,6 +36,7 @@ argument-hint: '描述要压缩的文本来源、目标 token 和重点保留信
 基础能力：
 
 - 对输入文本进行高信息密度压缩
+- 可单独统计输入 token，用于判断是否需要切块
 - 可选指定目标输出 token 数
 - 可选指定重点保留信息方向
 - 可输出纯文本结果或带 token 元数据的 JSON
@@ -54,6 +55,7 @@ argument-hint: '描述要压缩的文本来源、目标 token 和重点保留信
 - `--preserve-focus "..."`：可选，告诉模型重点保留哪些方面的信息
 - `--max-input-tokens <n>`：可选，默认 `32000`（约 32K）
 - `--show-config`：查看当前实际生效的默认配置
+- `--count-tokens`：只统计输入 token，不调用模型，统计文本本身的 token 数，帮助判断是否需要切块
 - `--json`：输出包含 token 统计的 JSON
 
 ---
@@ -94,6 +96,8 @@ argument-hint: '描述要压缩的文本来源、目标 token 和重点保留信
 - 视情况先自行分块，再分别压缩
 - 或先做更粗粒度的预处理，再调用本工具
 
+如果只是想先判断是否会超出输入上限，应优先运行 `llm-squeeze-cli --count-tokens`，而不是直接发起压缩请求。
+
 ---
 
 ## 推荐调用方式
@@ -128,6 +132,12 @@ llm-squeeze-cli --input-file notes.txt --target-tokens 800 --preserve-focus "重
 cat notes.txt | llm-squeeze-cli --target-tokens 1000
 ```
 
+先统计 token：
+
+```bash
+llm-squeeze-cli --input-file notes.txt --count-tokens
+```
+
 输出 JSON：
 
 ```bash
@@ -141,5 +151,6 @@ llm-squeeze-cli --input-file notes.txt --json
 - 在调用前先想清楚：是单次压缩就够，还是需要先分块再压缩
 - 如果用户关心某类信息是否保留，优先传 `--preserve-focus`
 - 如果用户明确要求压缩到某个 token 范围，优先传 `--target-tokens`
+- 如果用户先要判断是否需要切块，优先传 `--count-tokens`
 - 如果工具因输入过长失败，要如实说明并改为分块策略
 - 如果要把压缩结果继续交给后续步骤，优先输出高信息密度版本，而不是追求文风漂亮
