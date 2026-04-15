@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-squeeze-cli"
+version = "0.1.0"
+description = "CLI tool for agent-oriented LLM text compression with token-aware limits."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "tangyubin" }
+]
+dependencies = [
+  "jinja2>=3.1.0",
+  "openai>=1.30.0",
+  "python-dotenv>=1.0.1",
+  "tiktoken>=0.7.0"
+]
+
+[project.scripts]
+llm-squeeze-cli = "llm_squeeze_cli.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+llm_squeeze_cli = ["templates/*.j2"]

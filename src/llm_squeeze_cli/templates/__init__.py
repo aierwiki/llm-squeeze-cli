@@ -1,0 +1,1 @@
+"""Prompt templates for llm-squeeze-cli."""
